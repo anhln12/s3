@@ -3,6 +3,7 @@ HƯỚNG DẪN TRIỂN KHAI RUSTFS NATIVE TRÊN UBUNTU – SỬ DỤNG PHÂN VÙ
 Mục tiêu là xây dựng một hệ thống Object Storage tương thích S3, có thể sử dụng thay thế MinIO cho các ứng dụng nội bộ.
 
 1. Mục tiêu triển khai
+
 1.1. Kiến trúc
 <img width="622" height="387" alt="image" src="https://github.com/user-attachments/assets/454d7cf5-73a4-4428-80d8-bc2c4bbf18b5" />
 
