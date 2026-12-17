@@ -5,6 +5,7 @@ Mục tiêu là xây dựng một hệ thống Object Storage tương thích S3,
 1. Mục tiêu triển khai
 
 1.1. Kiến trúc
+
 <img width="622" height="387" alt="image" src="https://github.com/user-attachments/assets/454d7cf5-73a4-4428-80d8-bc2c4bbf18b5" />
 
 1.2. Thông số sử dụng
