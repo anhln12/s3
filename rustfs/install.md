@@ -254,4 +254,111 @@ journalctl -u rustfs -n 100 --no-pager
 
 4. Đăng hập giao diện Web Console
 
+Truy cập trang quản trị: `http://10.0.1.154:9001/`
 
+<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/998b8c9b-c68a-4fbd-ab2d-01bb365a7f68" />
+
+Sau khi đăng nhập thành công, bạn sẽ được chuyển đến màn hình quản lý:
+- Buckets
+- Objects
+- Identity/IAM
+- Users
+- Policies
+- Access Keys.
+
+<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/d64f2263-6989-4e23-9ceb-39bfcaa3a36f" />
+
+5. Tạo Bucket trên RustFS
+
+<img width="1920" height="945" alt="image" src="https://github.com/user-attachments/assets/1ff73691-f8e4-4672-a0d5-d0c2ed9c8a72" />
+
+6. Tạo IAM Policy riêng cho từng Bucket
+
+Tên policy: `policy-app01`
+
+Nội dung JSON:
+```
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListApp01Bucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation",
+        "s3:ListBucketMultipartUploads"
+      ],
+      "Resource": [
+        "arn:aws:s3:::bucket-app01"
+      ]
+    },
+    {
+      "Sid": "ManageApp01Objects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:AbortMultipartUpload",
+        "s3:ListMultipartUploadParts"
+      ],
+      "Resource": [
+        "arn:aws:s3:::bucket-app01/*"
+      ]
+    }
+  ]
+}
+```
+
+Quyền được cấp:
+- List Bucket.
+- Upload Object.
+- Download Object.
+- Delete Object.
+- Quản lý multipart upload.
+
+<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/11138734-95c3-4374-b146-e45f8da47c57" />
+
+7. Tạo IAM User và Access Key/Secret Key tương ứng
+
+Bạn cần phân biệt Tạo người dùng & tạo Khóa truy cập:
+- Tạo Policy -> Tạo Người dùng (kèm Khóa truy cập nếu cần): Chọn cách này cho môi trường production hoặc khi có nhiều ứng dụng/dịch vụ (ví dụ app A, app B, backup job) cần cô lập quyền trên từng bucket.
+- Tạo nhanh ở Khóa truy cập: Chọn cách này khi test nhanh, thao tác cá nhân hoặc dùng chung quyền với tài khoản đang đăng nhập mà chưa cần tạo thêm danh tính user riêng.
+
+<img width="1920" height="945" alt="image" src="https://github.com/user-attachments/assets/bfe94cde-1146-4fe5-8117-abfb33f68ff7" />
+
+8. Kiểm tra và upload file thử
+
+Dùng AWS CLI
+```
+export AWS_ACCESS_KEY_ID="APP01ACCESSKEY"
+export AWS_SECRET_ACCESS_KEY="APP01_SECRET_KEY"
+export AWS_DEFAULT_REGION="us-east-1"
+```
+
+Upload file
+```
+echo "Test RustFS App01" > test-app01.txt
+
+aws --endpoint-url http://SERVER_IP:9000 \
+    s3 cp test-app01.txt s3://bucket-app01/
+
+anhle4@anhle4-2:/mnt/c/Users/anhle4/Downloads$ aws --endpoint-url http://10.0.1.154:9000 \
+    s3 cp test-app01.txt s3://bk-db-tclinic/
+upload: ./test-app01.txt to s3://bk-db-tclinic/test-app01.txt
+```
+
+Download file:
+```
+aws --endpoint-url http://SERVER_IP:9000 \
+    s3 cp s3://bucket-app01/test-app01.txt ./download-app01.txt
+```
+
+Thử truy cập Bucket App02:
+```
+aws --endpoint-url http://SERVER_IP:9000 \
+    s3 ls s3://bucket-app02
+```
+
+Kết quả mong đợi: AccessDenied.
